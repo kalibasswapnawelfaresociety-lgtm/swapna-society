@@ -22,13 +22,20 @@ function addMember(){
   var p = document.getElementById("phone").value;
   var v = document.getElementById("village").value;
   if(n==""){ alert("Please Enter Name"); return; }
+
+  fetch("https://script.google.com/macros/s/AKfycbxGV-ShGJPdfczpSOtg7pngH6M86OWvHaNVOt4axxhuHlG048-qptUrnIyiatXwbrzu/exec", {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({name: n, phone: p, village: v})
+  });
+
   var li = document.createElement("li");
   li.textContent = n + " - " + p + " - " + v;
   document.getElementById("list").appendChild(li);
   document.getElementById("name").value="";
   document.getElementById("phone").value="";
   document.getElementById("village").value="";
-  alert("Member Added!");
+  alert("Member Added! Sheet e chole geche");
 }
 </script>
 
