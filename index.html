@@ -1,43 +1,140 @@
 <!DOCTYPE html>
-<html>
-<head>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalibas Swapna Welfare Society</title>
-</head>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#f1f5f9;color:#111}
+header{background:#0b5a3c;color:#fff;padding:14px;text-align:center}
+header h2{margin:0;font-size:19px}header p{margin:4px 0 0;font-size:12px;opacity:.9}
+.wrap{max-width:520px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h3{margin:0 0 10px;color:#0b5a3c}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;font-size:15px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#0b5a3c;color:#fff;font-weight:700;font-size:15px;margin-top:6px}
+button.small{width:auto;padding:7px 10px;font-size:13px;margin:2px}
+button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{background:#64748b}
+.tabs{display:flex;gap:8px}.tabs button{background:#e2e8f0;color:#111}
+.tabs button.active{background:#0b5a3c;color:#fff}
+.item{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
+.smalltext{font-size:12px;color:#475569}.hidden{display:none}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}}
+</style></head>
 <body>
-<h1>Kalibas Swapna Welfare Society</h1>
-<p>Welcome to our Portal</p>
-
-<h2>Member Add Form</h2>
-<input type="text" id="name" placeholder="Member Name"><br><br>
-<input type="text" id="phone" placeholder="Phone Number"><br><br>
-<input type="text" id="village" placeholder="Village Name"><br><br>
-<button onclick="addMember()">Add Member</button>
-
-<h2>Member List</h2>
-<ul id="list"></ul>
-
+<header><h2>Kalibas Swapna Welfare Society</h2><p>সদস্য → Login → Loan Apply → Admin Approve</p></header>
+<div class="wrap">
+<div class="card" id="authCard">
+<div class="tabs"><button id="tReg" class="active" onclick="showTab('reg')">Register / সদস্য হও</button><button id="tLog" onclick="showTab('log')">Login</button></div>
+<div id="regBox"><h3>১. প্রথমে সদস্য হও</h3>
+<input id="rName" placeholder="পুরো নাম"><input id="rMobile" placeholder="মোবাইল নম্বর"><input id="rPass" type="password" placeholder="Password বানাও">
+<button onclick="doRegister()">Register করো</button></div>
+<div id="logBox" class="hidden"><h3>২. Login করো</h3>
+<input id="lMobile" placeholder="মোবাইল / Member ID"><input id="lPass" type="password" placeholder="Password">
+<button onclick="doLogin()">Login</button>
+<button class="grey" onclick="adminLogin()">Admin Login</button></div>
+</div>
+<div class="card hidden" id="dash">
+<h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
+<h3>৩. Loan Apply</h3>
+<select id="loanType" onchange="toggleGroup()"><option>Single Loan</option><option>Group Loan</option></select>
+<div id="groupBox" class="hidden"><input id="groupName" placeholder="Group এর নাম"></div>
+<input id="loanAmt" type="number" placeholder="Loan কত টাকা চাই?" oninput="calcTotal()">
+<input id="loanPct" type="number" placeholder="সুদ কত %" oninput="calcTotal()">
+<input id="loanWeek" type="number" placeholder="কত সপ্তাহে শোধ দেবে?" oninput="calcTotal()">
+<p id="totalShow" style="background:#fef9c3;padding:10px;border-radius:10px;font-weight:700">মোট শোধ দিতে হবে: 0 টাকা</p>
+<p id="weekShow" style="background:#dcfce7;padding:10px;border-radius:10px;font-weight:700">প্রতি সপ্তাহে দিতে হবে: 0 টাকা</p>
+<button onclick="applyLoan()">Loan Apply করো</button>
+<button class="orange" onclick="printForm()">আমার Form Download / Print করো</button>
+<button class="grey" onclick="logout()">Logout</button>
+<h3 style="margin-top:14px">আমার Loan</h3><div id="myLoans"></div>
+</div>
+<div class="card hidden" id="adminCard">
+<h3>Admin Panel</h3>
+<div class="tabs"><button id="a1" class="active" onclick="adminTab('members')">সব Member</button><button id="a2" onclick="adminTab('loans')">Loan Request</button><button id="a3" onclick="adminTab('cash')">Cash Book</button></div>
+<div id="adminMembers"></div><div id="adminLoans" class="hidden"></div>
+<div id="adminCash" class="hidden">
+<h3>Cash Book</h3>
+<input id="cDate" type="date"><input id="cDesc" placeholder="কিসের টাকা?"><input id="cAmt" type="number" placeholder="টাকার পরিমান">
+<select id="cType"><option value="in">জমা - টাকা ঢুকলো</option><option value="out">খরচ - টাকা বেরোলো</option></select>
+<button id="cashBtn" onclick="saveCash()">Cash Book এ Save করো</button>
+<p class="smalltext" id="cashTotal"></p><div id="cashList"></div>
+</div>
+<button class="grey" onclick="logout()">Logout</button>
+</div>
+<div id="printArea" class="hidden"></div>
+</div>
 <script>
-function addMember(){
-  var n = document.getElementById("name").value;
-  var p = document.getElementById("phone").value;
-  var v = document.getElementById("village").value;
-  if(n==""){ alert("Please Enter Name"); return; }
-
-  fetch("https://script.google.com/macros/s/AKfycbxGV-ShGJPdfczpSOtg7pngH6M86OWvHaNVOt4axxhuHlG048-qptUrnIyiatXwbrzu/exec", {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify({name: n, phone: p, village: v})
-  });
-
-  var li = document.createElement("li");
-  li.textContent = n + " - " + p + " - " + v;
-  document.getElementById("list").appendChild(li);
-  document.getElementById("name").value="";
-  document.getElementById("phone").value="";
-  document.getElementById("village").value="";
-  alert("Member Added! Sheet e chole geche");
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxGV-ShGJPdfczpSOtg7pngH6M86OWvHaNVOt4axxhuHlG048-qptUrnIyiatXwbrzu/exec";
+function sendToSheet(type,row){
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})});
 }
-</script>
-
-</body>
-</html>
+let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
+let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
+let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
+let cur=null, editCashIdx=-1;
+function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localStorage.setItem('ksws_loans',JSON.stringify(loans));localStorage.setItem('ksws_cash',JSON.stringify(cash));}
+function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t!=='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
+function toggleGroup(){let isGroup=loanType.value==='Group Loan';document.getElementById('groupBox').classList.toggle('hidden',!isGroup);}
+function doRegister(){let n=rName.value.trim(),m=rMobile.value.trim(),p=rPass.value.trim();if(!n||!m||!p)return alert('সব ঘর ভরো');let id='KSWS/MEM/'+String(users.length+1).padStart(4,'0');let d=new Date().toLocaleDateString('en-GB');users.push({id,name:n,mobile:m,pass:p,date:d});save();sendToSheet("Members",[d,id,n,m,p]);alert('সদস্য হয়ে গেছো! তোমার Member ID: '+id);showTab('log');}
+function doLogin(){let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);if(!u)return alert('মোবাইল / Password ভুল');cur=u;showDash();}
+function adminLogin(){if(lMobile.value==='admin'&&lPass.value==='1234'){document.getElementById('authCard').classList.add('hidden');document.getElementById('adminCard').classList.remove('hidden');renderAdmin();}else alert('Admin ID ভুল');}
+function showDash(){document.getElementById('authCard').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');document.getElementById('welcome').innerText='নমস্কার, '+cur.name;document.getElementById('myInfo').innerText='Member ID: '+cur.id+' | মোবাইল: '+cur.mobile+' | যোগদান: '+cur.date;renderMyLoans();}
+function calcTotal(){let amt=Number(loanAmt.value||0),pct=Number(loanPct.value||0),wk=Number(loanWeek.value||0);let total=amt+(amt*pct/100);document.getElementById('totalShow').innerText='মোট শোধ দিতে হবে: '+total+' টাকা';document.getElementById('weekShow').innerText=wk>0?'প্রতি সপ্তাহে দিতে হবে: '+Math.ceil(total/wk)+' টাকা x '+wk+' সপ্তাহ':'প্রতি সপ্তাহে দিতে হবে: 0 টাকা';}
+function renderMyLoans(){document.getElementById('myLoans').innerHTML=loans.filter(l=>l.mid===cur.id).map(l=>`<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট শোধ: ${l.total||l.amt} টাকা | প্রতি সপ্তাহে: ${l.perWeek||0} টাকা | ${l.week||0} সপ্তাহ | ${l.date} | Status: ${l.status}</span></div>`).join('')||'এখনো কোনো Loan নেই';}
+function applyLoan(){if(!loanAmt.value||!loanPct.value||!loanWeek.value)return alert('টাকা, % আর সপ্তাহ - তিনটেই লেখো');if(loanType.value==='Group Loan'&&!groupName.value.trim())return alert('Group এর নাম লেখো');let amt=Number(loanAmt.value),pct=Number(loanPct.value),wk=Number(loanWeek.value),total=amt+(amt*pct/100),perWeek=Math.ceil(total/wk);let d=new Date().toLocaleDateString('en-GB');loans.push({mid:cur.id,name:cur.name,type:loanType.value,gname:groupName.value.trim(),amt:amt,pct:pct,total:total,week:wk,perWeek:perWeek,status:'Pending',date:d});save();sendToSheet("Loans",[d,cur.id,cur.name,loanType.value,groupName.value.trim(),amt,pct,total,wk,perWeek,'Pending']);alert('Loan Apply হয়ে গেছে!');renderMyLoans();}
+function printForm(){
+  let myLoan = loans.filter(l=>l.mid===cur.id).slice(-1)[0] || {amt:'', total:'', type:'', gname:'', pct:'', week:''};
+  let p=document.getElementById('printArea');
+  p.classList.remove('hidden');
+  p.innerHTML=`
+  <div style="padding:18px;border:2px solid #000;font-family:Arial,sans-serif;color:#000;background:#fff">
+    <div style="display:flex;justify-content:space-between">
+      <div style="width:75%"></div>
+      <div style="display:flex;gap:8px"><div style="width:80px;height:100px;border:1.5px solid #000;text-align:center;font-size:11px;padding-top:40px">PHOTO<br>ছবি</div><div style="width:80px;height:100px;border:1.5px solid #000;text-align:center;font-size:11px;padding-top:40px">PHOTO<br>ছবি</div></div>
+    </div>
+    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-top:-90px">
+      <div style="font-size:13px">সরকার অনুমোদিত সমষ্টি উন্নয়ন প্রকল্প</div>
+      <h2 style="margin:4px 0 2px;font-size:22px">KALIBAS SWAPNA WELFARE SOCIETY</h2>
+      <div style="font-weight:700">MEMBER / LOAN APPLICATION FORM</div>
+    </div>
+    <div style="background:#000;color:#fff;padding:6px 10px;font-size:13px;margin-top:12px">সদস্যের বিবরণ / MEMBER DETAILS</div>
+    <p style="font-size:14px;line-height:2.2;margin:8px 0">
+      <b>MEMBER ID / সদস্য আইডি :</b> ${cur.id}<br>
+      <b>NAME OF APPLICANT / আবেদনকারীর নাম :</b> ${cur.name}<br>
+      <b>MOBILE NO / মোবাইল নম্বর :</b> ${cur.mobile}<br>
+      <b>APPLICATION NO / আবেদন নং :</b> ________________________ &nbsp;&nbsp; <b>GROUP NAME :</b> ${myLoan.gname||'________________________'}<br>
+      <b>FATHER / HUSBAND NAME / পিতা / স্বামীর নাম :</b> ________________________<br>
+      <b>DATE OF BIRTH / জন্ম তারিখ :</b> ______________ &nbsp; <b>OCCUPATION / পেশা :</b> ______________ &nbsp; <b>MEMBER OF FAMILY :</b> ________<br>
+      <b>ADDRESS / ঠিকানা :</b> ________________________________________________________<br>
+      ________________________________________________________<br>
+      <b>VILLAGE / গ্রাম :</b> ______________ &nbsp; <b>POST / পোস্ট :</b> ______________ &nbsp; <b>P.S. / থানা :</b> ______________<br>
+      <b>DISTRICT / জেলা :</b> ______________ &nbsp; <b>PIN NO :</b> ______________ &nbsp; <b>STATE / রাজ্য :</b> <b>WEST BENGAL / পশ্চিমবঙ্গ</b><br>
+      <b>AADHAAR NO / আধার :</b> ______________ &nbsp; <b>VOTER NO :</b> ______________ &nbsp; <b>PAN NO :</b> ______________<br>
+    </p>
+    <div style="background:#000;color:#fff;padding:6px 10px;font-size:13px">ঋণের বিবরণ / LOAN DETAILS</div>
+    <p style="font-size:14px;line-height:2.2">
+      <b>LOAN AMOUNT (সংখ্যায়) :</b> ${myLoan.amt||'______________'} &nbsp;&nbsp; <b>LOAN AMOUNT (কথায়) :</b> ________________________<br>
+      <b>PURPOSE OF LOAN / ঋণের উদ্দেশ্য :</b> ________________________________________________________<br>
+      <b>PLACE / স্থান :</b> ______________ &nbsp;&nbsp; <b>DATE / তারিখ :</b> ${new Date().toLocaleDateString('en-GB')}<br>
+    </p>
+    <div style="border:1.5px solid #000;padding:10px;font-size:13px;line-height:1.8;text-align:justify">
+      আমি উপরোক্ত বিবরণে সত্য জেনে স্বেচ্ছায় এই আবেদনপত্র পূরণ করিলাম। আমি প্রতিশ্রুতি দিচ্ছি যে, নির্ধারিত সময়ের মধ্যে সমস্ত ঋণের টাকা ও সুদ নিয়মিত পরিশোধ করিব। ঋণের টাকা সমাজের নিয়ম-কানুন অনুযায়ী নির্দিষ্ট উদ্দেশ্যে ব্যয় করিব এবং কোনো রকম অনিয়ম হইলে সমাজ কর্তৃপক্ষ আইনগত ব্যবস্থা গ্রহণ করিতে পারিবে।
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:35px;font-size:11px;font-weight:700;text-align:center">
+      <div>MEMBER'S SIGNATURE<br>সদস্য / সদস্যার স্বাক্ষর</div>
+      <div>FATHER / HUSBAND<br>পিতা / স্বামীর স্বাক্ষর</div>
+      <div>FIELD OFFICER<br>ফিল্ড অফিসার</div>
+      <div>BRANCH MANAGER<br>STAMP & DATE</div>
+    </div>
+  </div>`;
+  window.print();
+}
+function adminTab(t){['members','loans','cash'].forEach((x,i)=>{document.getElementById('admin'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t);document.getElementById('a'+(i+1)).classList.toggle('active',x===t);});}
+function renderAdmin(){document.getElementById('adminMembers').innerHTML=users.map((u,i)=>`<div class="item"><b>${u.name}</b><br><span class="smalltext">${u.id} | ${u.mobile} | যোগদান: ${u.date}</span><br><button class="small red" onclick="deleteMember(${i})">Delete Member</button></div>`).join('')||'কোনো সদস্য নেই';document.getElementById('adminLoans').innerHTML=loans.map((l,i)=>`<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি সপ্তাহে: ${l.perWeek||0} টাকা | ${l.week||0} সপ্তাহ | ${l.date} | ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`).join('')||'কোনো Loan Request নেই';renderCash();}
+function deleteMember(i){let u=users[i];if(confirm('তুমি কি সত্যি এই Member কে মুছে দিতে চাও?\n'+u.name+' - '+u.id+'\nতার সব Loan ও মুছে যাবে')){loans=loans.filter(l=>l.mid!==u.id);users.splice(i,1);save();renderAdmin();alert('Member মুছে দেওয়া হয়েছে');}}
+function approveLoan(i){loans[i].status='Approved';save();renderAdmin();alert('Approve হয়ে গেছে');}
+function rejectLoan(i){loans[i].status='Rejected';save();renderAdmin();}
+function deleteLoan(i){if(confirm('তুমি কি সত্যি এই Loan Request টা মুছে দিতে চাও?')){loans.splice(i,1);save();renderAdmin();alert('Loan Request মুছে দেওয়া হয়েছে');}}
+function saveCash(){let d=cDate.value||new Date().toISOString().slice(0,10),desc=cDesc.value.trim(),amt=Number(cAmt.value);if(!desc||!amt)return alert('বিবরণ আর টাকা লেখো');let obj={date:d,desc:desc,amt:amt,type:cType.value};if(editCashIdx>=0){cash[editCashIdx]=obj;editCashIdx=-1;document.getElementById('cashBtn').innerText='Cash Book এ Save করো';}else cash.push(obj);save();sendToSheet("Cash",[d,desc,amt,cType.value]);cDesc.value='';cAmt.value='';renderCash();alert('Cash Book Save হয়ে গেছে');}
+function renderCash(){let bal=cash.reduce((s,c)=>s+(c.type==='in'?c.amt:-c.amt),0);document.getElementById('cashTotal').innerText='মোট Balance: '+bal+' টাকা | মোট Entry: '+cash.length;document.getElementById('cashList').innerHTML=cash.map((c,i)=>`<div class="item"><b>${c.type==='in'?'+':'-'} ${c.amt} টাকা</b> - ${c.desc}<br><span class="smalltext">${c.date}</span><br><button class="small orange" onclick="editCash(${i})">Edit</button><button class="small red" onclick="deleteCash(${i})">Delete</button></div>`).join('')||'Cash Book খালি';}
+function editCash(i){let c=cash[i];cDate.value=c.date;cDesc.value=c.desc;cAmt.value=c.amt;cType.value=c.type;editCashIdx=i;document.getElementById('cashBtn').innerText='Edit করে আবার Save করো';window.scrollTo(0,0);alert('এখন উপরে ঠিক করে আবার Save চাপো');}
+function deleteCash(i){if(confirm('তুমি কি সত্যি এই Entry টা মুছে দিতে চাও?')){cash.splice(i,1);save();renderCash();alert('মুছে দেওয়া হয়েছে');}}
+function logout(){location.reload();}
+</script></body></html>
