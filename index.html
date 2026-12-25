@@ -6,8 +6,31 @@
 <body>
 <h1>Kalibas Swapna Welfare Society</h1>
 <p>Welcome to our Portal</p>
-<button>Member Login</button>
-<button>Donate</button>
-<button>Our Work</button>
+
+<h2>Member Add Form</h2>
+<input type="text" id="name" placeholder="Member Name"><br><br>
+<input type="text" id="phone" placeholder="Phone Number"><br><br>
+<input type="text" id="village" placeholder="Village Name"><br><br>
+<button onclick="addMember()">Add Member</button>
+
+<h2>Member List</h2>
+<ul id="list"></ul>
+
+<script>
+function addMember(){
+  var n = document.getElementById("name").value;
+  var p = document.getElementById("phone").value;
+  var v = document.getElementById("village").value;
+  if(n==""){ alert("Please Enter Name"); return; }
+  var li = document.createElement("li");
+  li.textContent = n + " - " + p + " - " + v;
+  document.getElementById("list").appendChild(li);
+  document.getElementById("name").value="";
+  document.getElementById("phone").value="";
+  document.getElementById("village").value="";
+  alert("Member Added!");
+}
+</script>
+
 </body>
 </html>
