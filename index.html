@@ -77,10 +77,11 @@ function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",bo
     save();
   }catch(e){}
 }
-loadFromSheet();
+
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
 let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
 let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
+loadFromSheet(); 
 let cur=null, editCashIdx=-1;
 function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localStorage.setItem('ksws_loans',JSON.stringify(loans));localStorage.setItem('ksws_cash',JSON.stringify(cash));}
 function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t!=='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
