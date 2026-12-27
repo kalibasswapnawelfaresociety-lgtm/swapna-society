@@ -71,13 +71,19 @@ function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",bo
   try{
     let r = await fetch(SHEET_URL);
     let d = await r.json();
-    if(d.Members){ users = d.Members.slice(1).map(x=>({date:x[0],id:x[1],name:x[2],mobile:String(x[3]),address:x[4],pass:String(x[5])})); }
-    if(d.Loans){ loans = d.Loans.slice(1).map(x=>({date:x[0],mid:x[1],name:x[2],type:x[3],gname:x[4],amt:x[5],pct:x[6],total:x[7],week:x[8],perWeek:x[9],status:x[10]})); }
-    if(d.Cash){ cash = d.Cash.slice(1).map(x=>({date:String(x[0].desc:x[1],amt:Number(x[2]),type:x[3]})); }
+    if(d.Members){
+      users = d.Members.slice(1).map(x=>({date:x[0],id:x[1],name:x[2],mobile:x[3],address:x[4],pass:String(x[5])}));
+    }
+    if(d.Loans){
+      loans = d.Loans.slice(1).map(x=>({date:x[0],mid:x[1],name:x[2],type:x[3],gname:x[4],amt:x[5],pct:x[6],total:x[7],week:x[8],perWeek:x[9],status:x[10]}));
+    }
+    if(d.Cash){
+      cash = d.Cash.slice(1).map(x=>({date:x[0],desc:x[1],amt:Number(x[2]),type:x[3]}));
+    }
     save();
   }catch(e){}
 }
-loadFromSheet ();
+loadFromSheet();
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
 let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
 let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
@@ -86,7 +92,7 @@ function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localSt
 function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t!=='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
 function toggleGroup(){let isGroup=loanType.value==='Group Loan';document.getElementById('groupBox').classList.toggle('hidden',!isGroup);}
 function doRegister(){let n=rName.value.trim(),m=rMobile.value.trim(),a=rAddress.value.trim(),p=rPass.value.trim();if(!n||!m||!a||!p)return alert('সব ঘর ভরো');let id='KSWS/MEM/'+String(users.length+1).padStart(4,'0');let d=new Date().toLocaleDateString('en-GB');users.push({id,name:n,mobile:m,address:a,pass:p,date:d});save();sendToSheet("Members",[d,id,n,m,a,p]);alert('সদস্য হয়ে গেছো! তোমার Member ID: '+id);showTab('log');}
-function doLogin(){let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);if(!u)return alert('মোবাইল / Password ভুল');cur=u;showDash();}
+function doLogisplit('T')[0],n(){let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);if(!u)return alert('মোবাইল / Password ভুল');cur=u;showDash();}
 function adminLogin(){if(lMobile.value==='admin'&&lPass.value==='1234'){document.getElementById('authCard').classList.add('hidden');document.getElementById('adminCard').classList.remove('hidden');renderAdmin();}else alert('Admin ID ভুল');}
 function showDash(){document.getElementById('authCard').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');document.getElementById('welcome').innerText='নমস্কার, '+cur.name;document.getElementById('myInfo').innerText='Member ID: '+cur.id+' | মোবাইল: '+cur.mobile+' | Address: '+(cur.address||'')+' | যোগদান: '+cur.date;renderMyLoans();}
 function calcTotal(){let amt=Number(loanAmt.value||0),pct=Number(loanPct.value||0),wk=Number(loanWeek.value||0);let total=amt+(amt*pct/100);document.getElementById('totalShow').innerText='মোট শোধ দিতে হবে: '+total+' টাকা';document.getElementById('weekShow').innerText=wk>0?'প্রতি সপ্তাহে দিতে হবে: '+Math.ceil(total/wk)+' টাকা x '+wk+' সপ্তাহ':'প্রতি সপ্তাহে দিতে হবে: 0 টাকা';}
