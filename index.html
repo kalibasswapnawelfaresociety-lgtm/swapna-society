@@ -73,7 +73,7 @@ function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",bo
     let d = await r.json();
     if(d.Members){ users = d.Members.slice(1).map(x=>({date:x[0],id:x[1],name:x[2],mobile:String(x[3]),address:x[4],pass:String(x[5])})); }
     if(d.Loans){ loans = d.Loans.slice(1).map(x=>({date:x[0],mid:x[1],name:x[2],type:x[3],gname:x[4],amt:x[5],pct:x[6],total:x[7],week:x[8],perWeek:x[9],status:x[10]})); }
-    if(d.Cash){ cash = d.Cash.slice(1).map(x=>({date:x[0],desc:x[1],amt:Number(x[2]),type:x[3]})); }
+    if(d.Cash){ cash = d.Cash.slice(1).map(x=>({date:String(x[0].split( 'T')[0],desc:x[1],amt:Number(x[2]),type:x[3]})); }
     save();
   }catch(e){}
 }
