@@ -94,6 +94,9 @@ function doRegister(){
 function doLogin(){
   let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);
   if(!u) return alert('মোবাইল / Password ভুল');
+  if(u.status!=='Approved'){
+  return alert('তোমাকে এখনো Admin Approve করেনি! Admin Approve করলে তবেই Login করতে পারবে।');
+}
   cur=u; showDash();
 }
 function adminLogin(){
