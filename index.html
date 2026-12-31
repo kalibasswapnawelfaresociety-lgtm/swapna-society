@@ -12,7 +12,7 @@ input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px
 button{width:100%;padding:12px;border:0;border-radius:10px;background:#0b5a3c;color:#fff;font-weight:700;font-size:15px;margin-top:6px}
 button.small{width:auto;padding:7px 10px;font-size:13px;margin:2px}
 button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{background:#64748b}
-.tabs{display:flex;gap:8px}.tabs button{background:#e2e8f0;color:#111}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;background:#e2e8f0;color:#111;white-space:nowrap;padding:12px 5px;font-size:14px}
 .tabs button.active{background:#0b5a3c;color:#fff}
 .item{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
 .smalltext{font-size:12px;color:#475569}.hidden{display:none!important}
@@ -157,14 +157,10 @@ renderCash();
 function approveMember(i){ users[i].status='Approved'; save(); renderAdmin(); sendUpdate("UpdateMember",{id:users[i].id,status:"Approved"}); alert('Member Approve হয়ে গেছে - Sheet এও Approved হয়ে যাবে'); }
 function rejectMember(i){ users[i].status='Rejected'; save(); renderAdmin(); sendUpdate("UpdateMember",{id:users[i].id,status:"Rejected"}); }
 function deleteMember(i){ let u=users[i]; if(confirm('তুমি কি সত্যি এই Member কে মুছে দিতে চাও?\n'+u.name+' - '+u.id)){ loans=loans.filter(l=>l.mid!==u.id); users.splice(i,1); save(); renderAdmin(); alert('Member মুছে দেওয়া হয়েছে'); } }
-
-// --- FIXED PART ---
 function approveLoan(i){
-loans[i].status='Approved'; save(); renderAdmin();
-let l = loans[i];
-sendToSheet("Loans",[l.date,l.mid,l.lid,l.name,l.type,l.gname,l.amt,l.pct,l.total,l.week,l.perWeek,'Approved']);
-sendUpdate("UpdateLoan",{id:loans[i].lid,amt:loans[i].amt,status:"Approved"});
-alert('Loan Approve হয়ে গেছে - Sheet এও Approved হয়ে যাবে');
+  loans[i].status='Approved'; save(); renderAdmin();
+  sendUpdate("UpdateLoan",{id:loans[i].lid, amt:loans[i].amt, status:"Approved"});
+  alert('Loan Approve হয়ে গেছে - Sheet এও Approved হয়ে যাবে');
 }
 function rejectLoan(i){ loans[i].status='Rejected'; save(); renderAdmin(); sendUpdate("UpdateLoan",{id:loans[i].lid,amt:loans[i].amt,status:"Rejected"}); }
 function deleteLoan(i){ if(confirm('তুমি কি সত্যি এই Loan Request টা মুছে দিতে চাও?')){ loans.splice(i,1); save(); renderAdmin(); alert('Loan Request মুছে দেওয়া হয়েছে'); } }
