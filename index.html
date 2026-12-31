@@ -26,12 +26,14 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <div id="regBox"><h3>১. প্রথমে সদস্য হও</h3>
 <input id="rMobile" placeholder="মোবাইল নম্বর দাও" type="tel">
 <button onclick="doRegister()">Register করো</button>
-<button class="grey" onclick="showTab('log')">আগে থেকে সদস্য? Login এ যাও →</button></div>
+</div>
 <div id="logBox" class="hidden"><h3>২. Login করো</h3>
 <input id="lMobile" placeholder="মোবাইল নম্বর / Member ID" type="tel">
 <button onclick="doLogin()">Login</button>
-<button class="grey" onclick="adminLogin()">Admin Login</button>
-<button class="grey" onclick="showTab('reg')">নতুন সদস্য? Register করো →</button></div>
+<button class="grey" onclick="showAdminPass()">Admin Login</button>
+<input id="adminPass" placeholder="Admin Password দাও" type="password" class="hidden">
+<button id="adminPassBtn" class="hidden" onclick="checkAdminPass()">Admin হিসাবে ঢোকো</button>
+</div>
 </div>
 
 <div class="card hidden" id="dash">
@@ -115,8 +117,13 @@ if(!u) return alert('এই মোবাইল দিয়ে Register কর�
 if(u.status!=='Approved'){ return alert('তোমাকে এখনো Admin Approve করেনি!'); }
 cur=u; showDash();
 }
-function adminLogin(){
-if(document.getElementById('lMobile').value==='admin'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }else alert('Admin ID ভুল');
+function showAdminPass(){
+document.getElementById('adminPass').classList.remove('hidden');
+document.getElementById('adminPassBtn').classList.remove('hidden');
+document.getElementById('adminPass').focus();
+}
+function checkAdminPass(){
+if(document.getElementById('adminPass').value==='admin123'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }else alert('Admin Password ভুল!');
 }
 function showDash(){
 document.getElementById('authCard').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden');
