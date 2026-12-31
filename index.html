@@ -42,9 +42,9 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <div id="groupBox" class="hidden"><input id="groupName" placeholder="Group এর নাম"></div>
 <input id="loanAmt" type="number" placeholder="Loan কত টাকা চাই?" oninput="calcTotal()">
 <input id="loanPct" type="number" placeholder="সুদ কত %" oninput="calcTotal()">
-<input id="loanWeek" type="number" placeholder="কত সপ্তাহে শোধ দেবে?" oninput="calcTotal()">
+<input id="loanWeek" type="number" placeholder="কত দিনে শোধ দেবে?" oninput="calcTotal()">
 <p id="totalShow" style="background:#fef9c3;padding:10px;border-radius:10px;font-weight:700">মোট শোধ দিতে হবে: 0 টাকা</p>
-<p id="weekShow" style="background:#dcfce7;padding:10px;border-radius:10px;font-weight:700">প্রতি সপ্তাহে দিতে হবে: 0 টাকা</p>
+<p id="weekShow" style="background:#dcfce7;padding:10px;border-radius:10px;font-weight:700">প্রতি দিনে দিতে হবে: 0 টাকা</p>
 <button onclick="applyLoan()">Loan Apply করো</button>
 <button class="orange" onclick="printForm()">আমার Form Download / Print করো</button>
 <button class="grey" onclick="logout()">Logout</button>
@@ -77,8 +77,14 @@ let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
 let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
 let cur=null, editCashIdx=-1;
 function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localStorage.setItem('ksws_loans',JSON.stringify(loans));localStorage.setItem('ksws_cash',JSON.stringify(cash));}
-function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t!=='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
-function toggleGroup(){let isGroup=loanType.value==='Group Loan';document.getElementById('groupBox').classList.toggle('hidden',!isGroup);}
+function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t==='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
+function isGroupLoan(){ return document.getElementById('loanType').value==='Group Loan'; }
+function toggleGroup(){
+  let isGroup=isGroupLoan();
+  document.getElementById('groupBox').classList.toggle('hidden',!isGroup);
+  document.getElementById('loanWeek').placeholder = isGroup ? 'কত সপ্তাহে শোধ দেবে?' : 'কত দিনে শোধ দেবে?';
+  calcTotal();
+}
 
 function doRegister(){
   let n=rName.value.trim(),m=rMobile.value.trim(),a=rAddress.value.trim(),p=rPass.value.trim();
@@ -111,20 +117,29 @@ function showDash(){
   document.getElementById('dash').classList.remove('hidden');
   document.getElementById('welcome').innerText='নমস্কার, '+cur.name;
   document.getElementById('myInfo').innerText='Member ID: '+cur.id+' | মোবাইল: '+cur.mobile+' | Address: '+(cur.address||'')+' | যোগদান: '+cur.date+' | Status: '+(cur.status||'Pending');
+  toggleGroup();
   renderMyLoans();
 }
 function calcTotal(){
   let amt=Number(loanAmt.value||0),pct=Number(loanPct.value||0),wk=Number(loanWeek.value||0);
   let total=amt+(amt*pct/100);
+  let unit = isGroupLoan() ? 'সপ্তাহে' : 'দিনে';
+  let unit2 = isGroupLoan() ? 'সপ্তাহ' : 'দিন';
   document.getElementById('totalShow').innerText='মোট শোধ দিতে হবে: '+total+' টাকা';
-  document.getElementById('weekShow').innerText=wk>0?'প্রতি সপ্তাহে দিতে হবে: '+Math.ceil(total/wk)+' টাকা x '+wk+' সপ্তাহ':'প্রতি সপ্তাহে দিতে হবে: 0 টাকা';
+  document.getElementById('weekShow').innerText=wk>0?('প্রতি '+unit+' দিতে হবে: '+Math.ceil(total/wk)+' টাকা x '+wk+' '+unit2):('প্রতি '+unit+' দিতে হবে: 0 টাকা');
 }
 function renderMyLoans(){
-  document.getElementById('myLoans').innerHTML=loans.filter(l=>l.mid===cur.id).map(l=>`<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট শোধ: ${l.total||l.amt} টাকা | প্রতি সপ্তাহে: ${l.perWeek||0} টাকা | ${l.week||0} সপ্তাহ | ${l.date} | Status: ${l.status}</span></div>`).join('')||'এখনো কোনো Loan নেই';
+  document.getElementById('myLoans').innerHTML=loans.filter(l=>l.mid===cur.id).map(l=>{
+    let isG = l.type==='Group Loan';
+    let u = isG ? 'সপ্তাহে' : 'দিনে';
+    let u2 = isG ? 'সপ্তাহ' : 'দিন';
+    return `<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট শোধ: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span></div>`;
+  }).join('')||'এখনো কোনো Loan নেই';
 }
 function applyLoan(){
-  if(!loanAmt.value||!loanPct.value||!loanWeek.value) return alert('টাকা, % আর সপ্তাহ - তিনটেই লেখো');
-  if(loanType.value==='Group Loan'&&!groupName.value.trim()) return alert('Group এর নাম লেখো');
+  let isG=isGroupLoan();
+  if(!loanAmt.value||!loanPct.value||!loanWeek.value) return alert(isG ? 'টাকা, % আর সপ্তাহ - তিনটেই লেখো' : 'টাকা, % আর দিন - তিনটেই লেখো');
+  if(isG&&!groupName.value.trim()) return alert('Group এর নাম লেখো');
   let amt=Number(loanAmt.value),pct=Number(loanPct.value),wk=Number(loanWeek.value),total=amt+(amt*pct/100),perWeek=Math.ceil(total/wk);
   let d=new Date().toLocaleDateString('en-GB');
   loans.push({mid:cur.id,name:cur.name,type:loanType.value,gname:groupName.value.trim(),amt:amt,pct:pct,total:total,week:wk,perWeek:perWeek,status:'Pending',date:d});
@@ -157,7 +172,12 @@ function renderAdmin(){
   ${u.status!=='Approved'?`<button class="small" onclick="approveMember(${i})">Approve Member</button>`:''}
   ${u.status!=='Rejected'?`<button class="small orange" onclick="rejectMember(${i})">Reject</button>`:''}
   <button class="small red" onclick="deleteMember(${i})">Delete Member</button></div>`).join('')||'কোনো সদস্য নেই';
-  document.getElementById('adminLoans').innerHTML=loans.map((l,i)=>`<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি সপ্তাহে: ${l.perWeek||0} টাকা | ${l.week||0} সপ্তাহ | ${l.date} | Status: ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`).join('')||'কোনো Loan Request নেই';
+  document.getElementById('adminLoans').innerHTML=loans.map((l,i)=>{
+    let isG = l.type==='Group Loan';
+    let u = isG ? 'সপ্তাহে' : 'দিনে';
+    let u2 = isG ? 'সপ্তাহ' : 'দিন';
+    return `<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`;
+  }).join('')||'কোনো Loan Request নেই';
   renderCash();
 }
 function approveMember(i){
