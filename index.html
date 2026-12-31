@@ -77,7 +77,7 @@ let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
 let loanSeq=parseInt(localStorage.getItem('ksws_loan_seq')||'0');
 let cur=null, editCashIdx=-1;
 function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localStorage.setItem('ksws_loans',JSON.stringify(loans));localStorage.setItem('ksws_cash',JSON.stringify(cash));localStorage.setItem('ksws_loan_seq',String(loanSeq));}
-function getNextLoanId(){ loanSeq++; save(); return 'L'+String(loanSeq).padStart(7,'0'); }
+function getNextLoanId(){ loanSeq++; save(); return String(loanSeq).padStart(7,'0'); }
 function showTab(t){
   document.getElementById('regBox').classList.toggle('hidden',t!=='reg');
   document.getElementById('logBox').classList.toggle('hidden',t!=='log');
@@ -136,7 +136,7 @@ function renderMyLoans(){
     let isG = l.type==='Group Loan';
     let u = isG ? 'সপ্তাহে' : 'দিনে';
     let u2 = isG ? 'সপ্তাহ' : 'দিন';
-    return `<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span class="smalltext">Loan ID: ${l.lid||'-'} | Member ID: ${l.mid}<br>${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট শোধ: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span></div>`;
+    return `<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span class="smalltext">Member ID: ${l.mid} | Loan ID: ${l.lid||'-'}<br>${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট শোধ: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span></div>`;
   }).join('')||'এখনো কোনো Loan নেই';
 }
 function applyLoan(){
@@ -148,7 +148,7 @@ function applyLoan(){
   let lid=getNextLoanId();
   loans.push({lid:lid,mid:cur.id,name:cur.name,type:loanType.value,gname:groupName.value.trim(),amt:amt,pct:pct,total:total,week:wk,perWeek:perWeek,status:'Pending',date:d});
   save();
-  sendToSheet("Loans",[d,lid,cur.id,cur.name,loanType.value,groupName.value.trim(),amt,pct,total,wk,perWeek,'Pending']);
+  sendToSheet("Loans",[d,cur.id,lid,cur.name,loanType.value,groupName.value.trim(),amt,pct,total,wk,perWeek,'Pending']);
   alert('Loan Apply হয়ে গেছে! তোমার Loan ID: '+lid); renderMyLoans();
 }
 function printForm(){
@@ -180,7 +180,7 @@ function renderAdmin(){
     let isG = l.type==='Group Loan';
     let u = isG ? 'সপ্তাহে' : 'দিনে';
     let u2 = isG ? 'সপ্তাহ' : 'দিন';
-    return `<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">Loan ID: ${l.lid||'-'} | Member ID: ${l.mid} | ${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`;
+    return `<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">Member ID: ${l.mid} | Loan ID: ${l.lid||'-'} | ${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`;
   }).join('')||'কোনো Loan Request নেই';
   renderCash();
 }
