@@ -24,14 +24,11 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <div class="card" id="authCard">
 <div class="tabs"><button id="tReg" class="active" onclick="showTab('reg')">Register / সদস্য হও</button><button id="tLog" onclick="showTab('log')">Login</button></div>
 <div id="regBox"><h3>১. প্রথমে সদস্য হও</h3>
-<input id="rName" placeholder="পুরো নাম">
-<input id="rMobile" placeholder="মোবাইল নম্বর">
-<input id="rAddress" placeholder="Address / ঠিকানা - গ্রাম">
-<input id="rPass" type="password" placeholder="Password বানাও">
+<input id="rMobile" placeholder="মোবাইল নম্বর দাও" type="tel">
 <button onclick="doRegister()">Register করো</button>
 <button class="grey" onclick="showTab('log')">আগে থেকে সদস্য? Login এ যাও →</button></div>
 <div id="logBox" class="hidden"><h3>২. Login করো</h3>
-<input id="lMobile" placeholder="মোবাইল / Member ID"><input id="lPass" type="password" placeholder="Password">
+<input id="lMobile" placeholder="মোবাইল নম্বর / Member ID" type="tel">
 <button onclick="doLogin()">Login</button>
 <button class="grey" onclick="adminLogin()">Admin Login</button>
 <button class="grey" onclick="showTab('reg')">নতুন সদস্য? Register করো →</button></div>
@@ -39,16 +36,34 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 
 <div class="card hidden" id="dash">
 <h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
-<h3>৩. Loan Apply</h3>
+<h3>২. আমার তথ্য পূরণ করো</h3>
+<input id="mName" placeholder="পুরো নাম">
+<input id="mFather" placeholder="পিতা / স্বামীর নাম">
+<input id="mDob" placeholder="জন্ম তারিখ - DD/MM/YYYY">
+<input id="mOcc" placeholder="পেশা">
+<input id="mFamily" placeholder="পরিবারে কজন?">
+<input id="mAddress" placeholder="ঠিকানা - বাড়ি / রাস্তা">
+<input id="mVillage" placeholder="গ্রাম">
+<input id="mPost" placeholder="পোস্ট">
+<input id="mPs" placeholder="থানা">
+<input id="mDist" placeholder="জেলা">
+<input id="mPin" placeholder="PIN নম্বর">
+<input id="mAadhaar" placeholder="আধার নম্বর">
+<input id="mVoter" placeholder="ভোটার নম্বর">
+<input id="mPan" placeholder="PAN নম্বর">
+<button onclick="saveProfile()">তথ্য Save করো</button>
+
+<h3 style="margin-top:16px">৩. Loan Apply</h3>
 <select id="loanType" onchange="toggleGroup()"><option>Single Loan</option><option>Group Loan</option></select>
 <div id="groupBox" class="hidden"><input id="groupName" placeholder="Group এর নাম"></div>
 <input id="loanAmt" type="number" placeholder="Loan কত টাকা চাই?" oninput="calcTotal()">
 <input id="loanPct" type="number" placeholder="সুদ কত %" oninput="calcTotal()">
 <input id="loanWeek" type="number" placeholder="কত দিনে শোধ দেবে?" oninput="calcTotal()">
+<input id="loanPurpose" placeholder="লোনের উদ্দেশ্য - কিসের জন্য?">
 <p id="totalShow" style="background:#fef9c3;padding:10px;border-radius:10px;font-weight:700">মোট শোধ দিতে হবে: 0 টাকা</p>
 <p id="weekShow" style="background:#dcfce7;padding:10px;border-radius:10px;font-weight:700">প্রতি দিনে দিতে হবে: 0 টাকা</p>
 <button onclick="applyLoan()">Loan Apply করো</button>
-<button class="orange" onclick="printForm()">আমার Form Download / Print করো</button>
+<button class="orange" onclick="printForm()">আমার Form Download / Print করো - ভর্তি হয়ে আসবে</button>
 <button class="grey" onclick="logout()">Logout</button>
 <h3 style="margin-top:14px">আমার Loan</h3><div id="myLoans"></div>
 </div>
@@ -84,28 +99,50 @@ function showTab(t){ document.getElementById('regBox').classList.toggle('hidden'
 function isGroupLoan(){ return document.getElementById('loanType').value==='Group Loan'; }
 function toggleGroup(){ let isGroup=isGroupLoan(); document.getElementById('groupBox').classList.toggle('hidden',!isGroup); document.getElementById('loanWeek').placeholder = isGroup ? 'কত সপ্তাহে শোধ দেবে?' : 'কত দিনে শোধ দেবে?'; calcTotal(); }
 function doRegister(){
-let n=rName.value.trim(),m=rMobile.value.trim(),a=rAddress.value.trim(),p=rPass.value.trim();
-if(!n||!m||!a||!p) return alert('সব ঘর ভরো');
+let m=document.getElementById('rMobile').value.trim();
+if(!m) return alert('মোবাইল নম্বর দাও');
+if(users.find(x=>x.mobile===m)) return alert('এই মোবাইল দিয়ে আগেই Register করা আছে! Login করো');
 let id='KSWS/MEM/'+String(users.length+1).padStart(4,'0');
 let d=new Date().toLocaleDateString('en-GB');
-users.push({id,name:n,mobile:m,address:a,pass:p,date:d,status:'Pending'}); save();
-sendToSheet("Members",[d,id,n,m,a,p]);
+users.push({id,name:'',mobile:m,address:'',pass:'',date:d,status:'Pending',father:'',dob:'',occ:'',family:'',village:'',post:'',ps:'',dist:'',pin:'',aadhaar:'',voter:'',pan:''}); save();
+sendToSheet("Members",[d,id,m,m,'','']);
 alert('সদস্য হয়ে গেছো! তোমার Member ID: '+id); showTab('log');
 }
 function doLogin(){
-let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);
-if(!u) return alert('মোবাইল / Password ভুল');
-if(u.status!=='Approved'){ return alert('তোমাকে এখনো Admin Approve করেনি! Admin Approve করলে তবেই Login করতে পারবে।'); }
+let v=document.getElementById('lMobile').value.trim();
+let u=users.find(x=>x.mobile===v||x.id===v);
+if(!u) return alert('এই মোবাইল দিয়ে Register করা নেই! আগে Register করো');
+if(u.status!=='Approved'){ return alert('তোমাকে এখনো Admin Approve করেনি!'); }
 cur=u; showDash();
 }
 function adminLogin(){
-if(lMobile.value==='admin'&&lPass.value==='1234'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }else alert('Admin ID ভুল');
+if(document.getElementById('lMobile').value==='admin'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }else alert('Admin ID ভুল');
 }
 function showDash(){
 document.getElementById('authCard').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden');
-document.getElementById('welcome').innerText='নমস্কার, '+cur.name;
-document.getElementById('myInfo').innerText='Member ID: '+cur.id+' | মোবাইল: '+cur.mobile+' | Address: '+(cur.address||'')+' | যোগদান: '+cur.date+' | Status: '+(cur.status||'Pending');
+document.getElementById('welcome').innerText='নমস্কার, '+(cur.name||cur.mobile);
+document.getElementById('myInfo').innerText='Member ID: '+cur.id+' | মোবাইল: '+cur.mobile+' | যোগদান: '+cur.date+' | Status: '+(cur.status||'Pending');
+document.getElementById('mName').value=cur.name||''; document.getElementById('mFather').value=cur.father||''; document.getElementById('mDob').value=cur.dob||''; document.getElementById('mOcc').value=cur.occ||''; document.getElementById('mFamily').value=cur.family||''; document.getElementById('mAddress').value=cur.address||''; document.getElementById('mVillage').value=cur.village||''; document.getElementById('mPost').value=cur.post||''; document.getElementById('mPs').value=cur.ps||''; document.getElementById('mDist').value=cur.dist||''; document.getElementById('mPin').value=cur.pin||''; document.getElementById('mAadhaar').value=cur.aadhaar||''; document.getElementById('mVoter').value=cur.voter||''; document.getElementById('mPan').value=cur.pan||'';
 toggleGroup(); renderMyLoans();
+}
+function saveProfile(){
+cur.name=document.getElementById('mName').value.trim();
+cur.father=document.getElementById('mFather').value.trim();
+cur.dob=document.getElementById('mDob').value.trim();
+cur.occ=document.getElementById('mOcc').value.trim();
+cur.family=document.getElementById('mFamily').value.trim();
+cur.address=document.getElementById('mAddress').value.trim();
+cur.village=document.getElementById('mVillage').value.trim();
+cur.post=document.getElementById('mPost').value.trim();
+cur.ps=document.getElementById('mPs').value.trim();
+cur.dist=document.getElementById('mDist').value.trim();
+cur.pin=document.getElementById('mPin').value.trim();
+cur.aadhaar=document.getElementById('mAadhaar').value.trim();
+cur.voter=document.getElementById('mVoter').value.trim();
+cur.pan=document.getElementById('mPan').value.trim();
+let idx=users.findIndex(x=>x.id===cur.id); if(idx>=0) users[idx]=cur;
+save(); document.getElementById('welcome').innerText='নমস্কার, '+(cur.name||cur.mobile);
+alert('তথ্য Save হয়ে গেছে! এখন Form Print করলে সব ভর্তি হয়ে আসবে');
 }
 function calcTotal(){
 let amt=Number(loanAmt.value||0),pct=Number(loanPct.value||0),wk=Number(loanWeek.value||0);
@@ -128,34 +165,36 @@ if(isG&&!groupName.value.trim()) return alert('Group এর নাম লেখ�
 let amt=Number(loanAmt.value),pct=Number(loanPct.value),wk=Number(loanWeek.value),total=amt+(amt*pct/100),perWeek=Math.ceil(total/wk);
 let d=new Date().toLocaleDateString('en-GB');
 let lid=getNextLoanId();
-loans.push({lid:lid,mid:cur.id,name:cur.name,type:loanType.value,gname:groupName.value.trim(),amt:amt,pct:pct,total:total,week:wk,perWeek:perWeek,status:'Pending',date:d}); save();
-sendToSheet("Loans",[d,cur.id,lid,cur.name,loanType.value,groupName.value.trim(),amt,pct,total,wk,perWeek,'Pending']);
+let purpose=document.getElementById('loanPurpose').value.trim();
+loans.push({lid:lid,mid:cur.id,name:cur.name||cur.mobile,type:loanType.value,gname:groupName.value.trim(),amt:amt,pct:pct,total:total,week:wk,perWeek:perWeek,status:'Pending',date:d,purpose:purpose}); save();
+sendToSheet("Loans",[d,cur.id,lid,cur.name||cur.mobile,loanType.value,groupName.value.trim(),amt,pct,total,wk,perWeek,'Pending']);
 alert('Loan Apply হয়ে গেছে! তোমার Loan ID: '+lid); renderMyLoans();
 }
 function printForm(){
-let myLoan = loans.filter(l=>l.mid===cur.id).slice(-1)[0] || {amt:'', total:'', type:'', gname:'', pct:'', week:'', lid:''};
+let myLoan = loans.filter(l=>l.mid===cur.id).slice(-1)[0] || {amt:'', total:'', type:'', gname:'', pct:'', week:'', lid:'', purpose:''};
+let L = function(v){ return v||'________________________'; };
 let p=document.getElementById('printArea'); p.classList.remove('hidden');
 p.innerHTML=`<div style="padding:18px;border:2px solid #000;font-family:Arial,sans-serif;color:#000;background:#fff">
 <div style="display:flex;justify-content:space-between"><div style="width:75%"></div><div style="display:flex;gap:8px"><div style="width:80px;height:100px;border:1.5px solid #000;text-align:center;font-size:11px;padding-top:40px">PHOTO<br>ছবি</div><div style="width:80px;height:100px;border:1.5px solid #000;text-align:center;font-size:11px;padding-top:40px">PHOTO<br>ছবি</div></div></div>
 <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-top:-90px"><div style="font-size:13px">সরকার অনুমোদিত সমষ্টি উন্নয়ন প্রকল্প</div><h2 style="margin:4px 0 2px;font-size:22px">KALIBAS SWAPNA WELFARE SOCIETY</h2><div style="font-weight:700">MEMBER / LOAN APPLICATION FORM</div></div>
 <div style="background:#000;color:#fff;padding:6px 10px;font-size:13px;margin-top:12px">সদস্যের বিবরণ / MEMBER DETAILS</div>
-<p style="font-size:14px;line-height:2.2;margin:8px 0"><b>MEMBER ID / সদস্য আইডি :</b> ${cur.id}<br><b>LOAN ID / লোন আইডি :</b> ${myLoan.lid||''}<br><b>NAME OF APPLICANT / আবেদনকারীর নাম :</b> ${cur.name}<br><b>MOBILE NO / মোবাইল নম্বর :</b> ${cur.mobile}<br><b>APPLICATION NO / আবেদন নং :</b> ________________________ &nbsp;&nbsp; <b>GROUP NAME :</b> ${myLoan.gname||'________________________'}<br><b>FATHER / HUSBAND NAME / পিতা / স্বামীর নাম :</b> ________________________<br><b>DATE OF BIRTH / জন্ম তারিখ :</b> ______________ &nbsp; <b>OCCUPATION / পেশা :</b> ______________ &nbsp; <b>MEMBER OF FAMILY :</b> ________<br><b>ADDRESS / ঠিকানা :</b> ${cur.address||'________________________________________________________'}<br>________________________________________________________<br><b>VILLAGE / গ্রাম :</b> ${cur.address||'______________'} &nbsp; <b>POST / পোস্ট :</b> ______________ &nbsp; <b>P.S. / থানা :</b> ______________<br><b>DISTRICT / জেলা :</b> ______________ &nbsp; <b>PIN NO :</b> ______________ &nbsp; <b>STATE / রাজ্য :</b> <b>WEST BENGAL / পশ্চিমবঙ্গ</b><br><b>AADHAAR NO / আধার :</b> ______________ &nbsp; <b>VOTER NO :</b> ______________ &nbsp; <b>PAN NO :</b> ______________<br></p>
+<p style="font-size:14px;line-height:2.2;margin:8px 0"><b>MEMBER ID :</b> ${cur.id}<br><b>LOAN ID :</b> ${myLoan.lid||''}<br><b>NAME :</b> ${L(cur.name)}<br><b>MOBILE NO :</b> ${cur.mobile}<br><b>GROUP NAME :</b> ${myLoan.gname||'________________________'}<br><b>FATHER / HUSBAND NAME :</b> ${L(cur.father)}<br><b>DATE OF BIRTH :</b> ${L(cur.dob)} &nbsp; <b>OCCUPATION :</b> ${L(cur.occ)} &nbsp; <b>MEMBER OF FAMILY :</b> ${L(cur.family)}<br><b>ADDRESS :</b> ${L(cur.address)}<br><b>VILLAGE :</b> ${L(cur.village)} &nbsp; <b>POST :</b> ${L(cur.post)} &nbsp; <b>P.S. :</b> ${L(cur.ps)}<br><b>DISTRICT :</b> ${L(cur.dist)} &nbsp; <b>PIN NO :</b> ${L(cur.pin)} &nbsp; <b>STATE :</b> <b>WEST BENGAL</b><br><b>AADHAAR NO :</b> ${L(cur.aadhaar)} &nbsp; <b>VOTER NO :</b> ${L(cur.voter)} &nbsp; <b>PAN NO :</b> ${L(cur.pan)}<br></p>
 <div style="background:#000;color:#fff;padding:6px 10px;font-size:13px">ঋণের বিবরণ / LOAN DETAILS</div>
-<p style="font-size:14px;line-height:2.2"><b>LOAN AMOUNT (সংখ্যায়) :</b> ${myLoan.amt||'______________'} &nbsp;&nbsp; <b>LOAN AMOUNT (কথায়) :</b> ________________________<br><b>PURPOSE OF LOAN / ঋণের উদ্দেশ্য :</b> ________________________________________________________<br><b>PLACE / স্থান :</b> ______________ &nbsp;&nbsp; <b>DATE / তারিখ :</b> ${new Date().toLocaleDateString('en-GB')}<br></p>
+<p style="font-size:14px;line-height:2.2"><b>LOAN AMOUNT :</b> ${myLoan.amt||'______________'} &nbsp;&nbsp; <b>LOAN AMOUNT (কথায়) :</b> ________________________<br><b>PURPOSE OF LOAN :</b> ${L(myLoan.purpose)}<br><b>PLACE :</b> ${L(cur.village)} &nbsp;&nbsp; <b>DATE :</b> ${new Date().toLocaleDateString('en-GB')}<br></p>
 <div style="border:1.5px solid #000;padding:10px;font-size:13px;line-height:1.8;text-align:justify">আমি উপরোক্ত বিবরণে সত্য জেনে স্বেচ্ছায় এই আবেদনপত্র পূরণ করিলাম। আমি প্রতিশ্রুতি দিচ্ছি যে, নির্ধারিত সময়ের মধ্যে সমস্ত ঋণের টাকা ও সুদ নিয়মিত পরিশোধ করিব।</div>
 <div style="display:flex;justify-content:space-between;margin-top:35px;font-size:11px;font-weight:700;text-align:center"><div>MEMBER'S SIGNATURE<br>সদস্য / সদস্যার স্বাক্ষর</div><div>FATHER / HUSBAND<br>পিতা / স্বামীর স্বাক্ষর</div><div>FIELD OFFICER<br>ফিল্ড অফিসার</div><div>BRANCH MANAGER<br>STAMP & DATE</div></div></div>`;
 window.print();
 }
 function adminTab(t){ ['members','loans','cash'].forEach((x,i)=>{ document.getElementById('admin'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t); document.getElementById('a'+(i+1)).classList.toggle('active',x===t); }); }
 function renderAdmin(){
-document.getElementById('adminMembers').innerHTML=users.map((u,i)=>`<div class="item"><b>${u.name}</b><br><span class="smalltext">${u.id} | ${u.mobile} | ${u.address||''} | যোগদান: ${u.date} | Status: ${u.status||'Pending'}</span><br>
+document.getElementById('adminMembers').innerHTML=users.map((u,i)=>`<div class="item"><b>${u.name||u.mobile}</b><br><span class="smalltext">${u.id} | ${u.mobile} | ${u.village||''} | যোগদান: ${u.date} | Status: ${u.status||'Pending'}</span><br>
 ${u.status!=='Approved'?`<button class="small" onclick="approveMember(${i})">Approve Member</button>`:''} ${u.status!=='Rejected'?`<button class="small orange" onclick="rejectMember(${i})">Reject</button>`:''} <button class="small red" onclick="deleteMember(${i})">Delete Member</button></div>`).join('')||'কোনো সদস্য নেই';
 document.getElementById('adminLoans').innerHTML=loans.map((l,i)=>{ let isG = l.type==='Group Loan'; let u = isG ? 'সপ্তাহে' : 'দিনে'; let u2 = isG ? 'সপ্তাহ' : 'দিন'; return `<div class="item"><b>${l.name} - ${l.type} ${l.amt} টাকা</b><br><span class="smalltext">Member ID: ${l.mid} | Loan ID: ${l.lid||'-'} | ${l.gname?('Group: '+l.gname+' | '):''}সুদ: ${l.pct||0}% | মোট: ${l.total||l.amt} টাকা | প্রতি ${u}: ${l.perWeek||0} টাকা | ${l.week||0} ${u2} | ${l.date} | Status: ${l.status}</span><br><button class="small" onclick="approveLoan(${i})">Approve</button><button class="small orange" onclick="rejectLoan(${i})">Reject</button><button class="small red" onclick="deleteLoan(${i})">Delete</button></div>`; }).join('')||'কোনো Loan Request নেই';
 renderCash();
 }
 function approveMember(i){ users[i].status='Approved'; save(); renderAdmin(); sendUpdate("UpdateMember",{id:users[i].id,status:"Approved"}); alert('Member Approve হয়ে গেছে'); }
 function rejectMember(i){ users[i].status='Rejected'; save(); renderAdmin(); sendUpdate("UpdateMember",{id:users[i].id,status:"Rejected"}); }
-function deleteMember(i){ let u=users[i]; if(confirm('তুমি কি সত্যি এই Member কে মুছে দিতে চাও?\n'+u.name+' - '+u.id)){ loans=loans.filter(l=>l.mid!==u.id); users.splice(i,1); save(); renderAdmin(); alert('Member মুছে দেওয়া হয়েছে'); } }
+function deleteMember(i){ let u=users[i]; if(confirm('তুমি কি সত্যি এই Member কে মুছে দিতে চাও?\n'+(u.name||u.mobile)+' - '+u.id)){ loans=loans.filter(l=>l.mid!==u.id); users.splice(i,1); save(); renderAdmin(); alert('Member মুছে দেওয়া হয়েছে'); } }
 function approveLoan(i){ loans[i].status='Approved'; save(); renderAdmin(); sendUpdate("UpdateLoan",{id:loans[i].lid, amt:loans[i].amt, status:"Approved"}); alert('Loan Approve হয়ে গেছে - Sheet এও Approved হয়ে যাবে'); }
 function rejectLoan(i){ loans[i].status='Rejected'; save(); renderAdmin(); sendUpdate("UpdateLoan",{id:loans[i].lid,amt:loans[i].amt,status:"Rejected"}); }
 function deleteLoan(i){ if(confirm('তুমি কি সত্যি এই Loan Request টা মুছে দিতে চাও?')){ loans.splice(i,1); save(); renderAdmin(); alert('Loan Request মুছে দেওয়া হয়েছে'); } }
