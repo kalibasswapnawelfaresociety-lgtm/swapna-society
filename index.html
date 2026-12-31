@@ -93,9 +93,9 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 </div>
 
 <script>
-const SHEET_URL = https://script.google.com/macros/s/AKfycbwTYnBHLRSnje3aNsyWqPUj2p9UaiUmOWzT9IsGHb520yhkhxReR-JUFmcNAUhzHZ6d/exec
-function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})}); }
-function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(Object.assign({type:type},obj))}); }
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwTYnBHLRSnje3aNsyWqPUj2p9UaiUmOWzT9IsGHb520yhkhxReR-JUFmcNAUhzHZ6d/exec";
+function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",body:JSON.stringify({type:type,row:row})}).then(r=>r.text()).then(d=>console.log(d)).catch(e=>console.error(e)); }
+function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",body:JSON.stringify(Object.assign({type:type},obj))}).then(r=>r.text()).then(d=>console.log(d)).catch(e=>console.error(e)); }
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
 let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
 let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
@@ -125,7 +125,7 @@ if(users.find(x=>x.mobile===m)) return alert('এই মোবাইল দি�
 let id='KSWS/MEM/'+String(users.length+1).padStart(4,'0');
 let d=new Date().toLocaleDateString('en-GB');
 users.push({id,name:'',mobile:m,address:'',pass:'',date:d,status:'Pending',father:'',dob:'',occ:'',family:'',village:'',post:'',ps:'',dist:'',pin:'',aadhaar:'',voter:'',pan:''}); save();
-sendToSheet("Members",[d,id,m,m,'','']);
+sendToSheet("Members",[d,id,m,'','','Pending']);
 alert('সদস্য হয়ে গেছো! তোমার Member ID: '+id); showTab('log');
 }
 function doLogin(){
