@@ -38,7 +38,6 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 
 <div class="card hidden" id="dash">
 <h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
-
 <button onclick="toggleProfile()" id="profileBtn">২. আমার তথ্য পূরণ করো ▼</button>
 <div id="profileBox" class="hidden">
 <input id="mName" placeholder="পুরো নাম">
@@ -74,9 +73,14 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 </div>
 
 <div class="card hidden" id="adminCard">
-<h3>Admin Panel</h3>
-<div class="tabs"><button id="a1" class="active" onclick="adminTab('members')">সব Member</button><button id="a2" onclick="adminTab('loans')">Loan Request</button><button id="a3" onclick="adminTab('cash')">Cash Book</button></div>
-<div id="adminMembers"></div><div id="adminLoans" class="hidden"></div>
+<button onclick="toggleAdmin()" id="adminBtn">Admin Panel ▼</button>
+<div id="adminMenu" class="hidden">
+<button onclick="adminTab('members')">১. সব Member</button>
+<button onclick="adminTab('loans')">২. Loan Request</button>
+<button class="orange" onclick="adminTab('cash')">৩. Cash Book</button>
+</div>
+<div id="adminMembers" class="hidden"></div>
+<div id="adminLoans" class="hidden"></div>
 <div id="adminCash" class="hidden">
 <h3>Cash Book</h3>
 <input id="cDate" type="date"><input id="cDesc" placeholder="কিসের টাকা?"><input id="cAmt" type="number" placeholder="টাকার পরিমান">
@@ -108,6 +112,12 @@ let b=document.getElementById('profileBox');
 let isHidden=b.classList.contains('hidden');
 b.classList.toggle('hidden',!isHidden);
 document.getElementById('profileBtn').innerText = isHidden ? '২. আমার তথ্য পূরণ করো ▲' : '২. আমার তথ্য পূরণ করো ▼';
+}
+function toggleAdmin(){
+let m=document.getElementById('adminMenu');
+let isHidden=m.classList.contains('hidden');
+m.classList.toggle('hidden',!isHidden);
+document.getElementById('adminBtn').innerText = isHidden ? 'Admin Panel ▲' : 'Admin Panel ▼';
 }
 function doRegister(){
 let m=document.getElementById('rMobile').value.trim();
@@ -202,7 +212,14 @@ p.innerHTML=`<div style="padding:18px;border:2px solid #000;font-family:Arial,sa
 <div style="display:flex;justify-content:space-between;margin-top:35px;font-size:11px;font-weight:700;text-align:center"><div>MEMBER'S SIGNATURE<br>সদস্য / সদস্যার স্বাক্ষর</div><div>FATHER / HUSBAND<br>পিতা / স্বামীর স্বাক্ষর</div><div>FIELD OFFICER<br>ফিল্ড অফিসার</div><div>BRANCH MANAGER<br>STAMP & DATE</div></div></div>`;
 window.print();
 }
-function adminTab(t){ ['members','loans','cash'].forEach((x,i)=>{ document.getElementById('admin'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t); document.getElementById('a'+(i+1)).classList.toggle('active',x===t); }); }
+function adminTab(t){
+document.getElementById('adminMembers').classList.toggle('hidden',t!=='members');
+document.getElementById('adminLoans').classList.toggle('hidden',t!=='loans');
+document.getElementById('adminCash').classList.toggle('hidden',t!=='cash');
+document.getElementById('adminMenu').classList.add('hidden');
+document.getElementById('adminBtn').innerText='Admin Panel ▼';
+renderAdmin();
+}
 function renderAdmin(){
 document.getElementById('adminMembers').innerHTML=users.map((u,i)=>`<div class="item"><b>${u.name||u.mobile}</b><br><span class="smalltext">${u.id} | ${u.mobile} | ${u.village||''} | যোগদান: ${u.date} | Status: ${u.status||'Pending'}</span><br>
 ${u.status!=='Approved'?`<button class="small" onclick="approveMember(${i})">Approve Member</button>`:''} ${u.status!=='Rejected'?`<button class="small orange" onclick="rejectMember(${i})">Reject</button>`:''} <button class="small red" onclick="deleteMember(${i})">Delete Member</button></div>`).join('')||'কোনো সদস্য নেই';
