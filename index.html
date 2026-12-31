@@ -30,9 +30,8 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <div id="logBox" class="hidden"><h3>২. Login করো</h3>
 <input id="lMobile" placeholder="মোবাইল নম্বর / Member ID" type="tel">
 <button onclick="doLogin()">Login</button>
-<button class="grey" onclick="showAdminPass()">Admin Login</button>
 <input id="adminPass" placeholder="Admin Password দাও" type="password" class="hidden">
-<button id="adminPassBtn" class="hidden" onclick="checkAdminPass()">Admin হিসাবে ঢোকো</button>
+<button class="grey" onclick="adminLoginFlow()">Admin Login</button>
 </div>
 </div>
 
@@ -136,13 +135,14 @@ if(!u) return alert('এই মোবাইল দিয়ে Register কর�
 if(u.status!=='Approved'){ return alert('তোমাকে এখনো Admin Approve করেনি!'); }
 cur=u; showDash();
 }
-function showAdminPass(){
-document.getElementById('adminPass').classList.remove('hidden');
-document.getElementById('adminPassBtn').classList.remove('hidden');
-document.getElementById('adminPass').focus();
+function adminLoginFlow(){
+let p=document.getElementById('adminPass');
+if(p.classList.contains('hidden')){
+p.classList.remove('hidden'); p.focus();
+return;
 }
-function checkAdminPass(){
-if(document.getElementById('adminPass').value==='admin123'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }else alert('Admin Password ভুল!');
+if(p.value==='admin123'){ document.getElementById('authCard').classList.add('hidden'); document.getElementById('adminCard').classList.remove('hidden'); renderAdmin(); }
+else alert('Admin Password ভুল!');
 }
 function showDash(){
 document.getElementById('authCard').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden');
