@@ -15,7 +15,7 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 .tabs{display:flex;gap:8px}.tabs button{background:#e2e8f0;color:#111}
 .tabs button.active{background:#0b5a3c;color:#fff}
 .item{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
-.smalltext{font-size:12px;color:#475569}.hidden{display:none}
+.smalltext{font-size:12px;color:#475569}.hidden{display:none!important}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}}
 </style></head>
 <body>
@@ -71,13 +71,17 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwj9mPrzPI6nDu0IX8FIJvYmxFU6_qly-tb0mEPIlEo2-5WBCiF4zdQReeJZ7MhV5YO/exec";
 function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})}); }
 function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(Object.assign({type:type},obj))}); }
-
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
 let loans=JSON.parse(localStorage.getItem('ksws_loans')||'[]');
 let cash=JSON.parse(localStorage.getItem('ksws_cash')||'[]');
 let cur=null, editCashIdx=-1;
 function save(){localStorage.setItem('ksws_users',JSON.stringify(users));localStorage.setItem('ksws_loans',JSON.stringify(loans));localStorage.setItem('ksws_cash',JSON.stringify(cash));}
-function showTab(t){document.getElementById('regBox').classList.toggle('hidden',t!=='reg');document.getElementById('logBox').classList.toggle('hidden',t==='log');document.getElementById('tReg').classList.toggle('active',t==='reg');document.getElementById('tLog').classList.toggle('active',t==='log');}
+function showTab(t){
+  document.getElementById('regBox').classList.toggle('hidden',t!=='reg');
+  document.getElementById('logBox').classList.toggle('hidden',t!=='log');
+  document.getElementById('tReg').classList.toggle('active',t==='reg');
+  document.getElementById('tLog').classList.toggle('active',t==='log');
+}
 function isGroupLoan(){ return document.getElementById('loanType').value==='Group Loan'; }
 function toggleGroup(){
   let isGroup=isGroupLoan();
@@ -85,7 +89,6 @@ function toggleGroup(){
   document.getElementById('loanWeek').placeholder = isGroup ? 'কত সপ্তাহে শোধ দেবে?' : 'কত দিনে শোধ দেবে?';
   calcTotal();
 }
-
 function doRegister(){
   let n=rName.value.trim(),m=rMobile.value.trim(),a=rAddress.value.trim(),p=rPass.value.trim();
   if(!n||!m||!a||!p) return alert('সব ঘর ভরো');
@@ -100,9 +103,7 @@ function doRegister(){
 function doLogin(){
   let u=users.find(x=>(x.mobile===lMobile.value||x.id===lMobile.value)&&x.pass===lPass.value);
   if(!u) return alert('মোবাইল / Password ভুল');
-  if(u.status!=='Approved'){
-  return alert('তোমাকে এখনো Admin Approve করেনি! Admin Approve করলে তবেই Login করতে পারবে।');
-}
+  if(u.status!=='Approved'){ return alert('তোমাকে এখনো Admin Approve করেনি! Admin Approve করলে তবেই Login করতে পারবে।'); }
   cur=u; showDash();
 }
 function adminLogin(){
