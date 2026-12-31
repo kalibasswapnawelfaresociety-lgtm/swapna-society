@@ -93,7 +93,7 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 </div>
 
 <script>
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbwj9mPrzPI6nDu0IX8FIJvYmxFU6_qly-tb0mEPIlEo2-5WBCiF4zdQReeJZ7MhV5YO/exec";
+const SHEET_URL = https://script.google.com/macros/s/AKfycbwTYnBHLRSnje3aNsyWqPUj2p9UaiUmOWzT9IsGHb520yhkhxReR-JUFmcNAUhzHZ6d/exec
 function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})}); }
 function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(Object.assign({type:type},obj))}); }
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
