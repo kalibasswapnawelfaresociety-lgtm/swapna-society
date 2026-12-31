@@ -38,7 +38,9 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 
 <div class="card hidden" id="dash">
 <h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
-<h3>২. আমার তথ্য পূরণ করো</h3>
+
+<button onclick="toggleProfile()" id="profileBtn">২. আমার তথ্য পূরণ করো ▼</button>
+<div id="profileBox" class="hidden">
 <input id="mName" placeholder="পুরো নাম">
 <input id="mFather" placeholder="পিতা / স্বামীর নাম">
 <input id="mDob" placeholder="জন্ম তারিখ - DD/MM/YYYY">
@@ -54,6 +56,7 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <input id="mVoter" placeholder="ভোটার নম্বর">
 <input id="mPan" placeholder="PAN নম্বর">
 <button onclick="saveProfile()">তথ্য Save করো</button>
+</div>
 
 <h3 style="margin-top:16px">৩. Loan Apply</h3>
 <select id="loanType" onchange="toggleGroup()"><option>Single Loan</option><option>Group Loan</option></select>
@@ -100,6 +103,12 @@ function getNextLoanId(){ loanSeq++; save(); return String(loanSeq).padStart(7,'
 function showTab(t){ document.getElementById('regBox').classList.toggle('hidden',t!=='reg'); document.getElementById('logBox').classList.toggle('hidden',t!=='log'); document.getElementById('tReg').classList.toggle('active',t==='reg'); document.getElementById('tLog').classList.toggle('active',t==='log'); }
 function isGroupLoan(){ return document.getElementById('loanType').value==='Group Loan'; }
 function toggleGroup(){ let isGroup=isGroupLoan(); document.getElementById('groupBox').classList.toggle('hidden',!isGroup); document.getElementById('loanWeek').placeholder = isGroup ? 'কত সপ্তাহে শোধ দেবে?' : 'কত দিনে শোধ দেবে?'; calcTotal(); }
+function toggleProfile(){
+let b=document.getElementById('profileBox');
+let isHidden=b.classList.contains('hidden');
+b.classList.toggle('hidden',!isHidden);
+document.getElementById('profileBtn').innerText = isHidden ? '২. আমার তথ্য পূরণ করো ▲' : '২. আমার তথ্য পূরণ করো ▼';
+}
 function doRegister(){
 let m=document.getElementById('rMobile').value.trim();
 if(!m) return alert('মোবাইল নম্বর দাও');
@@ -150,6 +159,7 @@ cur.pan=document.getElementById('mPan').value.trim();
 let idx=users.findIndex(x=>x.id===cur.id); if(idx>=0) users[idx]=cur;
 save(); document.getElementById('welcome').innerText='নমস্কার, '+(cur.name||cur.mobile);
 alert('তথ্য Save হয়ে গেছে! এখন Form Print করলে সব ভর্তি হয়ে আসবে');
+toggleProfile();
 }
 function calcTotal(){
 let amt=Number(loanAmt.value||0),pct=Number(loanPct.value||0),wk=Number(loanWeek.value||0);
