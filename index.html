@@ -39,18 +39,18 @@ button.red{background:#dc2626}button.orange{background:#ea580c}button.grey{backg
 <h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
 <button onclick="toggleProfile()" id="profileBtn">২. আমার তথ্য পূরণ করো ▼</button>
 <div id="profileBox" class="hidden">
-<input id="mName" placeholder="পুরো নাম">
-<input id="mFather" placeholder="পিতা / স্বামীর নাম">
+<input id="mName" placeholder="পুরো নাম *">
+<input id="mFather" placeholder="পিতা / স্বামীর নাম *">
 <input id="mDob" placeholder="জন্ম তারিখ - DD/MM/YYYY">
 <input id="mOcc" placeholder="পেশা">
 <input id="mFamily" placeholder="পরিবারে কজন?">
-<input id="mAddress" placeholder="ঠিকানা - বাড়ি / রাস্তা">
-<input id="mVillage" placeholder="গ্রাম">
+<input id="mAddress" placeholder="ঠিকানা - বাড়ি / রাস্তা *">
+<input id="mVillage" placeholder="গ্রাম *">
 <input id="mPost" placeholder="পোস্ট">
 <input id="mPs" placeholder="থানা">
 <input id="mDist" placeholder="জেলা">
 <input id="mPin" placeholder="PIN নম্বর">
-<input id="mAadhaar" placeholder="আধার নম্বর">
+<input id="mAadhaar" placeholder="আধার নম্বর *">
 <input id="mVoter" placeholder="ভোটার নম্বর">
 <input id="mPan" placeholder="PAN নম্বর">
 <button onclick="saveProfile()">তথ্য Save করো</button>
@@ -193,11 +193,10 @@ return `<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span clas
 }).join('')||'এখনো কোনো Loan নেই';
 }
 function applyLoan(){
- function applyLoan(){
 if(!cur.name || !cur.father || !cur.address || !cur.village || !cur.aadhaar){
-  alert('আগে ২. আমার তথ্য পূরণ করো - নাম, বাবার নাম, ঠিকানা, আধার না লিখলে Loan হবে না!');
-  return;
-} 
+alert('আগে ২. আমার তথ্য পূরণ করো - নাম, বাবার নাম, ঠিকানা, গ্রাম, আধার না লিখলে Loan হবে না!');
+return;
+}
 let isG=isGroupLoan();
 if(!loanAmt.value||!loanPct.value||!loanWeek.value) return alert(isG ? 'টাকা, % আর সপ্তাহ - তিনটেই লেখো' : 'টাকা, % আর দিন - তিনটেই লেখো');
 if(isG&&!groupName.value.trim()) return alert('Group এর নাম লেখো');
