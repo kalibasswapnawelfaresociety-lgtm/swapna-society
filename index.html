@@ -193,6 +193,11 @@ return `<div class="item"><b>${l.type} - ${l.amt} টাকা</b><br><span clas
 }).join('')||'এখনো কোনো Loan নেই';
 }
 function applyLoan(){
+ function applyLoan(){
+if(!cur.name || !cur.father || !cur.address || !cur.village || !cur.aadhaar){
+  alert('আগে ২. আমার তথ্য পূরণ করো - নাম, বাবার নাম, ঠিকানা, আধার না লিখলে Loan হবে না!');
+  return;
+} 
 let isG=isGroupLoan();
 if(!loanAmt.value||!loanPct.value||!loanWeek.value) return alert(isG ? 'টাকা, % আর সপ্তাহ - তিনটেই লেখো' : 'টাকা, % আর দিন - তিনটেই লেখো');
 if(isG&&!groupName.value.trim()) return alert('Group এর নাম লেখো');
