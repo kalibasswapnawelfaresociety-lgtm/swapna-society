@@ -8,7 +8,6 @@
 <div class="card" id="authCard"><div class="tabs"><button id="tReg" class="active" onclick="showTab('reg')">Register / সদস্য হও</button><button id="tLog" onclick="showTab('log')">Login</button></div>
 <div id="regBox"><h3>১. প্রথমে সদস্য হও</h3><input id="rMobile" placeholder="মোবাইল নম্বর দাও" type="tel"><button onclick="doRegister()">Register করো</button></div>
 <div id="logBox" class="hidden"><h3>২. Login করো</h3><input id="lMobile" placeholder="মোবাইল নম্বর / Member ID" type="tel"><button onclick="doLogin()">Login</button><input id="adminPass" placeholder="Admin Password দাও" type="password" class="hidden"><button class="grey" onclick="adminLoginFlow()">Admin Login</button></div></div>
-
 <div class="card hidden" id="dash"><h3 id="welcome"></h3><p class="smalltext" id="myInfo"></p>
 <button onclick="toggleProfile()" id="profileBtn">২. আমার তথ্য পূরণ করো ▼</button>
 <div id="profileBox" class="hidden"><input id="mName" placeholder="পুরো নাম *"><input id="mFather" placeholder="পিতা / স্বামীর নাম *"><input id="mDob" placeholder="জন্ম তারিখ - DD/MM/YYYY"><input id="mOcc" placeholder="পেশা"><input id="mFamily" placeholder="পরিবারে কজন?"><input id="mAddress" placeholder="ঠিকানা - বাড়ি / রাস্তা *"><input id="mVillage" placeholder="গ্রাম *"><input id="mPost" placeholder="পোস্ট"><input id="mPs" placeholder="থানা"><input id="mDist" placeholder="জেলা"><input id="mPin" placeholder="PIN নম্বর"><input id="mAadhaar" placeholder="আধার নম্বর *"><input id="mVoter" placeholder="ভোটার নম্বর"><input id="mPan" placeholder="PAN নম্বর"><button onclick="saveProfile()">তথ্য Save করো</button></div>
@@ -16,16 +15,15 @@
 <input id="loanAmt" type="number" placeholder="Loan কত টাকা চাই?" oninput="calcTotal()"><input id="loanPct" type="number" placeholder="সুদ কত %" oninput="calcTotal()"><input id="loanWeek" type="number" placeholder="কত দিনে শোধ দেবে?" oninput="calcTotal()"><input id="loanPurpose" placeholder="লোনের উদ্দেশ্য - কিসের জন্য?">
 <p id="totalShow" style="background:#fef9c3;padding:10px;border-radius:10px;font-weight:700">মোট শোধ দিতে হবে: 0 টাকা</p><p id="weekShow" style="background:#dcfce7;padding:10px;border-radius:10px;font-weight:700">প্রতি দিনে দিতে হবে: 0 টাকা</p>
 <button onclick="applyLoan()">Loan Apply করো</button><button class="orange" onclick="printForm()">আমার Form Download / Print করো</button><button class="grey" onclick="logout()">Logout</button><h3 style="margin-top:14px">আমার Loan</h3><div id="myLoans"></div></div>
-
 <div class="card hidden" id="adminCard"><button onclick="toggleAdmin()" id="adminBtn">Admin Panel ▼</button><div id="adminMenu" class="hidden"><button onclick="adminTab('members')">১. সব Member</button><button onclick="adminTab('loans')">২. Loan Request</button><button class="orange" onclick="adminTab('cash')">৩. Cash Book</button><button class="blue" onclick="adminTab('collection')">৪. কিস্তি জমা / Collection</button></div>
 <div id="adminMembers" class="hidden"></div><div id="adminLoans" class="hidden"></div>
 <div id="adminCash" class="hidden"><h3>Cash Book</h3><input id="cDate" type="date"><input id="cDesc" placeholder="কিসের টাকা?"><input id="cAmt" type="number" placeholder="টাকার পরিমান"><select id="cType"><option value="in">জমা - টাকা ঢুকলো</option><option value="out">খরচ - টাকা বেরোলো</option></select><button id="cashBtn" onclick="saveCash()">Cash Book এ Save করো</button><p class="smalltext" id="cashTotal"></p><div id="cashList"></div></div>
 <div id="adminCollection" class="hidden"><h3>কিস্তি জমা / Collection</h3><p class="smalltext">যে Loan এর কিস্তি দিচ্ছে, তার নিচে টাকা লিখে <b>কিস্তি জমা করো</b> চাপো।</p><div id="collectionList"></div></div>
 <button class="grey" onclick="logout()">Logout</button></div>
 <div id="printArea" class="hidden"></div></div>
-
 <script>
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbzggxVMG0-haLv1WyGDoKvv2Gkd_WHQfuW-kUk6O25GHdSUqNTj0bl4ApoyKSQuB5CR/exec";
+function fmtDate(v){ if(!v) return ''; try{ let d=new Date(v); if(isNaN(d)) return v; let dd=String(d.getDate()).padStart(2,'0'); let mm=String(d.getMonth()+1).padStart(2,'0'); let yy=d.getFullYear(); return dd+'/'+mm+'/'+yy; }catch(e){ return v; } }
 function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})}).catch(e=>console.error(e)); }
 function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(Object.assign({type:type},obj))}).catch(e=>console.error(e)); }
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
@@ -39,10 +37,10 @@ function getDue(l){ return (l.total||l.amt) - (l.paid||0); }
 function loadFromSheet(){
   fetch(SHEET_URL).then(r=>r.json()).then(d=>{
     if(d.members && d.members.length>1){
-      users = d.members.slice(1).filter(r=>r[1]).map(r=>({date:r[0]||'',id:r[1]||'',mobile:r[2]||'',name:r[3]||'',address:r[4]||'',status:r[5]||'Pending',father:'',dob:'',occ:'',family:'',village:'',post:'',ps:'',dist:'',pin:'',aadhaar:'',voter:'',pan:''}));
+      users = d.members.slice(1).filter(r=>r[1]).map(r=>({date:fmtDate(r[0]),id:r[1]||'',mobile:r[2]||'',name:r[3]||'',address:r[4]||'',status:r[5]||'Pending',father:'',dob:'',occ:'',family:'',village:'',post:'',ps:'',dist:'',pin:'',aadhaar:'',voter:'',pan:''}));
     }
     if(d.loans && d.loans.length>1){
-      loans = d.loans.slice(1).filter(r=>r[2]).map(r=>({date:r[0]||'',mid:r[1]||'',lid:String(r[2]||''),name:r[3]||'',type:r[4]||'Single Loan',gname:r[5]||'',amt:Number(r[6]||0),pct:Number(r[7]||0),total:Number(r[8]||0),week:Number(r[9]||0),perWeek:Number(r[10]||0),status:r[11]||'Pending',paid:0,purpose:''}));
+      loans = d.loans.slice(1).filter(r=>r[2]).map(r=>({date:fmtDate(r[0]),mid:r[1]||'',lid:String(r[2]||''),name:r[3]||'',type:r[4]||'Single Loan',gname:r[5]||'',amt:Number(r[6]||0),pct:Number(r[7]||0),total:Number(r[8]||0),week:Number(r[9]||0),perWeek:Number(r[10]||0),status:r[11]||'Pending',paid:0,purpose:''}));
       if(d.collection && d.collection.length>1){
         d.collection.slice(1).forEach(cr=>{
           let lid = String(cr[1]||''); let amt = Number(cr[4]||0);
@@ -52,7 +50,7 @@ function loadFromSheet(){
       }
     }
     if(d.cash && d.cash.length>1){
-      cash = d.cash.slice(1).filter(r=>r[1]).map(r=>({date:r[0]||'',desc:r[1]||'',amt:Number(r[2]||0),type:r[3]||'in'}));
+      cash = d.cash.slice(1).filter(r=>r[1]).map(r=>({date:fmtDate(r[0]),desc:r[1]||'',amt:Number(r[2]||0),type:r[3]||'in'}));
     }
     save();
     document.getElementById('syncStatus').innerText = '✅ Sheet এর সাথে যুক্ত - '+users.length+' জন Member, '+loans.length+' টা Loan';
