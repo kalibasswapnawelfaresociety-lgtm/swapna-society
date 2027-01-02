@@ -25,7 +25,7 @@
 <div id="printArea" class="hidden"></div></div>
 
 <script>
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbwTYnBHLRSnje3aNsyWqPUj2p9UaiUmOWzT9IsGHb520yhkhxReR-JUFmcNAUhzHZ6d/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzggxVMG0-haLv1WyGDoKvv2Gkd_WHQfuW-kUk6O25GHdSUqNTj0bl4ApoyKSQuB5CR/exec";
 function sendToSheet(type,row){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({type:type,row:row})}).catch(e=>console.error(e)); }
 function sendUpdate(type,obj){ fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(Object.assign({type:type},obj))}).catch(e=>console.error(e)); }
 let users=JSON.parse(localStorage.getItem('ksws_users')||'[]');
